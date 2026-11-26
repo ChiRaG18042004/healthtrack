@@ -1,9 +1,16 @@
+"""Application factory and entry point.
+
+Run locally with:  uvicorn app.main:app --reload
+"""
+
 import logging
 import os
+from pathlib import Path
 
 from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.database import Base, build_engine, build_session_factory
 from app.routes import router
@@ -11,6 +18,7 @@ from app.schemas import ErrorDetail, ErrorResponse
 
 logger = logging.getLogger("healthtrack")
 
+STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 DEFAULT_DATABASE_URL = "sqlite:///./healthtrack.db"
 
 
@@ -97,6 +105,12 @@ def create_app(database_url: str | None = None) -> FastAPI:
     @app.get("/api/health", tags=["meta"], summary="Liveness check")
     def health() -> dict:
         return {"status": "ok"}
+
+    app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+    @app.get("/", include_in_schema=False)
+    def index() -> FileResponse:
+        return FileResponse(STATIC_DIR / "index.html")
 
     return app
 

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HealthTrack</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <h1 class="brand">Health<span>Track</span></h1>
+      <form id="patient-form" class="patient-picker" novalidate>
+        <label for="patient-id">Patient ID</label>
+        <input id="patient-id" name="patient_id" autocomplete="off" required
+               pattern="[A-Za-z0-9_\-]{1,64}" maxlength="64" value="patient-001">
+        <button type="submit" class="btn btn-secondary">Load</button>
+      </form>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="banner" class="banner" role="alert" hidden>
+      <span id="banner-text"></span>
+      <button type="button" id="banner-close" class="banner-close" aria-label="Dismiss">&times;</button>
+    </div>
+
+    <div class="grid">
+      <section class="card" aria-labelledby="log-heading">
+        <h2 id="log-heading">Log a symptom</h2>
+        <form id="symptom-form" novalidate>
+          <div class="field">
+            <label for="description">What are you feeling?</label>
+            <textarea id="description" name="description" rows="3" maxlength="500"
+                      placeholder="e.g. Throbbing headache behind the eyes" required></textarea>
+            <p class="field-error" data-error-for="description"></p>
+          </div>
+
+          <div class="field">
+            <label for="severity">Severity <output id="severity-value" for="severity">5</output>/10</label>
+            <input id="severity" name="severity" type="range" min="1" max="10" step="1" value="5">
+            <div class="scale-labels" aria-hidden="true"><span>1 mild</span><span>10 severe</span></div>
+            <p class="field-error" data-error-for="severity"></p>
+          </div>
+
+          <div class="field">
+            <label for="timestamp">When? <span class="hint">(leave empty for now)</span></label>
+            <input id="timestamp" name="timestamp" type="datetime-local">
+            <p class="field-error" data-error-for="timestamp"></p>
+          </div>
+
+          <p class="field-error" data-error-for="patient_id"></p>
+          <button type="submit" id="submit-btn" class="btn btn-primary">Save symptom</button>
+          <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="card chart-card" aria-labelledby="trend-heading">
+        <h2 id="trend-heading">Average severity, last 30 days</h2>
+        <p id="chart-summary" class="muted chart-summary"></p>
+        <div class="chart-box">
+          <canvas id="trend-chart" aria-label="Line chart of daily average symptom severity"></canvas>
+          <p id="chart-empty" class="empty" hidden>No symptoms logged in the last 30 days.</p>
+        </div>
+      </section>
+    </div>
+
+    <section class="card" aria-labelledby="history-heading">
+      <div class="card-head">
+        <h2 id="history-heading">Symptom history</h2>
+        <span id="log-count" class="muted"></span>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th scope="col">When</th><th scope="col">Symptom</th><th scope="col">Severity</th></tr>
+          </thead>
+          <tbody id="log-body"></tbody>
+        </table>
+      </div>
+      <p id="table-empty" class="empty" hidden>No symptoms logged yet for this patient.</p>
+    </section>
+  </main>
+
+  <!-- Chart.js is vendored so the app works offline and no third party sees page loads. -->
+  <script src="/static/vendor/chart-4.4.1.umd.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
