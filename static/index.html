@@ -4,30 +4,63 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>HealthTrack</title>
+  <meta name="theme-color" content="#0f766e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230f766e'/%3E%3Cpath d='M4 12h4l2-5 4 10 2-5h4' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
   <header class="topbar">
     <div class="wrap topbar-inner">
-      <h1 class="brand">Health<span>Track</span></h1>
+      <div class="brand-block">
+        <span class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 12h4l2.5-6 5 12 2.5-6h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <div>
+          <h1 class="brand">Health<span>Track</span></h1>
+          <p class="tagline">Log how you feel. Share the trend with your doctor.</p>
+        </div>
+      </div>
       <form id="patient-form" class="patient-picker" novalidate>
         <label for="patient-id">Patient ID</label>
         <input id="patient-id" name="patient_id" autocomplete="off" required
                pattern="[A-Za-z0-9_\-]{1,64}" maxlength="64" value="patient-001">
-        <button type="submit" class="btn btn-secondary">Load</button>
+        <button type="submit" class="btn btn-ghost">Load</button>
       </form>
     </div>
   </header>
 
   <main class="wrap">
     <div id="banner" class="banner" role="alert" hidden>
+      <svg class="banner-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v6M12 16.5v.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
       <span id="banner-text"></span>
       <button type="button" id="banner-close" class="banner-close" aria-label="Dismiss">&times;</button>
     </div>
 
+    <!-- Summary tiles: filled from the trend and log list the page already loads. -->
+    <section class="stats" aria-label="Summary">
+      <div class="stat">
+        <span class="stat-label">30-day average</span>
+        <span class="stat-value"><span id="stat-avg">–</span><small>/10</small></span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Logs in 30 days</span>
+        <span class="stat-value" id="stat-total">–</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Latest severity</span>
+        <span class="stat-value"><span id="stat-latest">–</span><small>/10</small></span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Last logged</span>
+        <span class="stat-value stat-value-sm" id="stat-last">–</span>
+      </div>
+    </section>
+
     <div class="grid">
       <section class="card" aria-labelledby="log-heading">
-        <h2 id="log-heading">Log a symptom</h2>
+        <div class="card-head">
+          <h2 id="log-heading"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Log a symptom</h2>
+        </div>
         <form id="symptom-form" novalidate>
           <div class="field">
             <label for="description">What are you feeling?</label>
@@ -37,9 +70,15 @@
           </div>
 
           <div class="field">
-            <label for="severity">Severity <output id="severity-value" for="severity">5</output>/10</label>
+            <div class="severity-head">
+              <label for="severity">Severity</label>
+              <span class="severity-readout">
+                <output id="severity-value" for="severity">5</output><span class="of">/10</span>
+                <span id="severity-word" class="severity-word sev-mid">Moderate</span>
+              </span>
+            </div>
             <input id="severity" name="severity" type="range" min="1" max="10" step="1" value="5">
-            <div class="scale-labels" aria-hidden="true"><span>1 mild</span><span>10 severe</span></div>
+            <div class="scale-labels" aria-hidden="true"><span>1 · mild</span><span>5 · moderate</span><span>10 · severe</span></div>
             <p class="field-error" data-error-for="severity"></p>
           </div>
 
@@ -56,7 +95,9 @@
       </section>
 
       <section class="card chart-card" aria-labelledby="trend-heading">
-        <h2 id="trend-heading">Average severity, last 30 days</h2>
+        <div class="card-head">
+          <h2 id="trend-heading"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M3 17l6-6 4 4 8-8M15 7h6v6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Average severity, last 30 days</h2>
+        </div>
         <p id="chart-summary" class="muted chart-summary"></p>
         <div class="chart-box">
           <canvas id="trend-chart" aria-label="Line chart of daily average symptom severity"></canvas>
@@ -67,8 +108,8 @@
 
     <section class="card" aria-labelledby="history-heading">
       <div class="card-head">
-        <h2 id="history-heading">Symptom history</h2>
-        <span id="log-count" class="muted"></span>
+        <h2 id="history-heading"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Symptom history</h2>
+        <span id="log-count" class="pill"></span>
       </div>
       <div class="table-scroll">
         <table>
@@ -78,8 +119,10 @@
           <tbody id="log-body"></tbody>
         </table>
       </div>
-      <p id="table-empty" class="empty" hidden>No symptoms logged yet for this patient.</p>
+      <p id="table-empty" class="empty" hidden>No symptoms logged yet for this patient. Add your first one above.</p>
     </section>
+
+    <p class="footnote">Oldest entries first, newest at the bottom. HealthTrack is a demo app and does not give medical advice.</p>
   </main>
 
   <!-- Chart.js is vendored so the app works offline and no third party sees page loads. -->

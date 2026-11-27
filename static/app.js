@@ -23,6 +23,11 @@ const els = {
   chartCanvas: $("#trend-chart"),
   chartEmpty: $("#chart-empty"),
   chartSummary: $("#chart-summary"),
+  severityWord: $("#severity-word"),
+  statAvg: $("#stat-avg"),
+  statTotal: $("#stat-total"),
+  statLatest: $("#stat-latest"),
+  statLast: $("#stat-last"),
 };
 
 let chart = null;
@@ -109,6 +114,35 @@ function severityClass(n) {
   return "sev-high";
 }
 
+function severityWord(n) {
+  if (n <= 3) return "Mild";
+  if (n <= 6) return "Moderate";
+  return "Severe";
+}
+
+// Colours for chart points, matching the table badges.
+const SEV_COLORS = { "sev-low": "#16a34a", "sev-mid": "#d97706", "sev-high": "#dc2626" };
+
+function updateSeverityReadout() {
+  const n = Number(els.severity.value);
+  els.severityValue.textContent = n;
+  els.severityWord.textContent = severityWord(n);
+  els.severityWord.className = `severity-word ${severityClass(n)}`;
+}
+
+// ---------- Summary tiles ----------
+
+function renderStats(logs, trend) {
+  const hasTrend = trend.total_logs > 0;
+  els.statAvg.textContent = hasTrend ? trend.overall_average : "–";
+  els.statTotal.textContent = trend.total_logs;
+  const latest = logs[logs.length - 1]; // logs arrive oldest first
+  els.statLatest.textContent = latest ? latest.severity : "–";
+  els.statLast.textContent = latest
+    ? new Date(latest.timestamp).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })
+    : "No logs yet";
+}
+
 // ---------- Table ----------
 
 function renderTable(logs, highlightId = null) {
@@ -161,8 +195,13 @@ function renderChart(trend) {
   );
   const values = trend.points.map((p) => p.average_severity);
   const counts = trend.points.map((p) => p.count);
+  const pointColors = values.map((v) => (v === null ? "transparent" : SEV_COLORS[severityClass(v)]));
 
   if (!chart) {
+    const ctx2d = els.chartCanvas.getContext("2d");
+    const fillGradient = ctx2d.createLinearGradient(0, 0, 0, 300);
+    fillGradient.addColorStop(0, "rgba(15, 118, 110, 0.28)");
+    fillGradient.addColorStop(1, "rgba(15, 118, 110, 0.02)");
     chart = new Chart(els.chartCanvas, {
       type: "line",
       data: {
@@ -171,24 +210,42 @@ function renderChart(trend) {
           label: "Average severity",
           data: values,
           borderColor: "#0f766e",
-          backgroundColor: "rgba(15, 118, 110, 0.12)",
+          borderWidth: 3,
+          backgroundColor: fillGradient, // soft teal fade under the line
           fill: true,
           cubicInterpolationMode: "monotone", // no overshoot above 10 or below 1
           spanGaps: true,
-          pointRadius: 4,
-          pointHoverRadius: 6,
+          pointRadius: 5,
+          pointHoverRadius: 7,
+          pointBorderWidth: 2,
+          pointBorderColor: "#fff",
+          pointBackgroundColor: pointColors, // each dot coloured by severity
         }],
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        interaction: { mode: "nearest", intersect: false },
         scales: {
-          y: { min: 0, max: 10, ticks: { stepSize: 2 }, title: { display: true, text: "Severity" } },
-          x: { ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 8 } },
+          y: {
+            min: 0, max: 10,
+            ticks: { stepSize: 2, color: "#5b6b7b" },
+            grid: { color: "#eef2f5" },
+            border: { display: false },
+            title: { display: true, text: "Severity", color: "#5b6b7b" },
+          },
+          x: {
+            ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 8, color: "#5b6b7b" },
+            grid: { display: false },
+          },
         },
         plugins: {
           legend: { display: false },
           tooltip: {
+            backgroundColor: "#0f1f2e",
+            padding: 10,
+            cornerRadius: 8,
+            displayColors: false,
             callbacks: {
               label: (ctx) => `Avg ${ctx.parsed.y} from ${counts[ctx.dataIndex]} log(s)`,
             },
@@ -199,6 +256,7 @@ function renderChart(trend) {
   } else {
     chart.data.labels = labels;
     chart.data.datasets[0].data = values;
+    chart.data.datasets[0].pointBackgroundColor = pointColors;
     chart.options.plugins.tooltip.callbacks.label = (ctx) =>
       `Avg ${ctx.parsed.y} from ${counts[ctx.dataIndex]} log(s)`;
     chart.update();
@@ -221,6 +279,7 @@ async function refresh(highlightId = null) {
     hideBanner();
     renderTable(logs, highlightId);
     renderChart(trend);
+    renderStats(logs, trend);
   } catch (err) {
     showBanner(`Could not load symptom history. ${err.message}`);
   }
@@ -297,7 +356,8 @@ function init() {
     if (saved) els.patientId.value = saved;
   } catch { /* storage unavailable: keep the default */ }
 
-  els.severity.addEventListener("input", () => (els.severityValue.textContent = els.severity.value));
+  els.severity.addEventListener("input", updateSeverityReadout);
+  updateSeverityReadout();
   els.form.addEventListener("submit", onSubmit);
   els.patientForm.addEventListener("submit", (e) => {
     e.preventDefault();
