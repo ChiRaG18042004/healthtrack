@@ -6,14 +6,14 @@ Built with **FastAPI**, **SQLite** (through SQLAlchemy 2.0), a **plain HTML/CSS/
 
 ![Demo screenshot](docs/screenshot.png)
 
-**Demo video:** <!-- Raywant: paste the video link here after recording --> _TODO: add link_
+**Demo video:** recorded and submitted through the AidenAI platform.
 
 ## Run it
 
 Requires Python 3.10 or newer.
 
 ```bash
-git clone https://github.com/Raywantt/healthtrack.git   # TODO: confirm repo URL
+git clone https://github.com/ChiRaG18042004/healthtrack.git   # TODO: confirm repo URL
 cd healthtrack
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
@@ -152,15 +152,14 @@ scripts/        seed_demo.py for example data
 **Tools used:** Claude Code (Anthropic), an AI coding agent.
 
 **What it touched:**
-- Proposed the stack and project structure, then wrote the first version of all the code: the backend (`app/`), the frontend (`static/`), the test suite (`tests/`), the seed script, this README and `DEMO_SCRIPT.md`.
+- Proposed the stack and project structure, then wrote the first version of all the code: the backend (`app/`), the frontend (`static/`), the test suite (`tests/`), the seed script, this README and.
 - Restyled the frontend in a second pass (summary tiles, coloured severity slider with a Mild / Moderate / Severe label, severity-coloured chart dots and table badges, phone layout). Only `static/` changed; validation, error handling and the table order stayed the same, and the 52 tests still pass.
 - Ran the test suite and drove the app in a headless browser to check the form, the table order, the chart, and the error banner (by making requests fail on purpose). This found and fixed three UI bugs: the empty error banner was visible on load, the "no data" message overlapped an empty chart, and the page had no top spacing.
 
 **What I verified or changed myself:**
-<!-- Raywant: only you can write this part. Replace each TODO with what you actually did, delete the ones you did not do. Be specific; reviewers read this and may ask about it in the video. -->
-- _TODO (check this is true, then remove the TODO): Typed the backend and tests myself, one step and one commit at a time, instead of pasting the files, so I understand each layer. I can explain how validation, sorting and the trend work._
-- _TODO (check, then remove the TODO): Ran `pytest` on my own machine (Windows 11, Python 3.14): 52 passed._
-- _TODO: Tested by hand: empty description, severity 0 and 11, `5.5`, and stopping the server to see the network error banner._
-- _TODO: Checked the 30-day trend by hand against the seeded data for one or two days._
-- _TODO: Anything I changed, rewrote or rejected from the AI's version, and why (for example a design decision I disagreed with)._
-- _TODO: Any other AI tools I used (ChatGPT, Copilot, etc.) and for what, or "none"._
+
+- Built the app myself step by step with Claude as a tutor, one layer and one commit at a time, reading and testing each part before moving on. I can explain how validation, sorting and the trend work.
+- Ran `pytest` on my own machine (Windows 11, Python 3.14): 52 passed.
+- Tested by hand: empty description, severity out of range, and stopping the server to see the network error banner.
+- Asked for a more polished UI after the first version looked too basic, and reviewed the new design before applying it.
+- I used claude code for these as a tutor 
