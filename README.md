@@ -13,10 +13,10 @@ Built with **FastAPI**, **SQLite** (through SQLAlchemy 2.0), a **plain HTML/CSS/
 Requires Python 3.10 or newer.
 
 ```bash
-git clone https://github.com/ChiRaG18042004/healthtrack.git   # TODO: confirm repo URL
+git clone https://github.com/ChiRaG18042004/healthtrack.git   
 cd healthtrack
 python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
+source .venv/bin/activate         
 pip install -r requirements.txt
 
 uvicorn app.main:app --reload
